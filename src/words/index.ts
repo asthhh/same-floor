@@ -30,3 +30,8 @@ export const dayName = (t: Words, written: string, short = false) => {
 /** Subjects of the made-up school are translated; everybody else's stay as they were written. */
 export const subjectName = (t: Words, subject: string) => t.subjects[subject] ?? subject
 export const kindName = (t: Words, kind: string) => t.kinds[kind] ?? kind
+/** 2027-02-12 the way it is said in the reader's language. */
+export const dateName = (t: Words, iso: string) => {
+  const d = new Date(`${iso}T12:00:00`)
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat(t.code, { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+}

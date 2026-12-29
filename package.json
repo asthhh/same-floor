@@ -10,7 +10,9 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "e2e": "tsx e2e/run.ts",
+    "real": "tsx tools/real-schools.ts"
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "^6.0.0",
@@ -27,7 +29,6 @@
     "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "axe-core": "^4.14.1",
-    "fast-check": "^5.0.1",
     "highs": "^1.16.1",
     "jsdom": "^31.3.0",
     "playwright-core": "^1.66.1",

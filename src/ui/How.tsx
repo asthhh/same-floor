@@ -1,5 +1,6 @@
 import real from '../../docs/real-schools.json'
 import { useWords } from '../words/index.ts'
+import { Cases } from './Cases.tsx'
 
 const SOURCES = [
   ['Advocates for Children of New York: only about a third of New York City public schools are fully accessible', 'https://advocatesforchildren.org/policy-resource/arise-calls-for-increased-investments-in-school-accessibility-2026/'],
@@ -20,6 +21,7 @@ export function How() {
       <section>
         <h2>{t.how.asks}</h2>
         <p>{t.how.asksText}</p>
+        <Cases />
       </section>
       <section>
         <h2>{t.how.search}</h2>

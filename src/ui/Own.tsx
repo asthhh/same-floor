@@ -8,6 +8,7 @@ import { isSchool } from './keep.ts'
 import { SAMPLE, useSchool } from './school.ts'
 import { classesOf } from './who.ts'
 
+const FLOORS = Array.from({ length: 9 }, (_, f) => f)
 const KINDS = ['', 'gym', 'chemistry lab', 'physics lab', 'computers', 'workshop']
 
 /** Bring in a timetable, say where the rooms are, and start. */
@@ -21,6 +22,7 @@ export function Own() {
   const [draft, setDraft] = useState<School | null>(null)
   const [over, setOver] = useState(false)
   const rooms = useRef<HTMLHeadingElement>(null)
+  const [many, setMany] = useState({ start: '', floor: 1, done: -1 })
   const school = draft ?? s.school
 
   const take = (source: string, name = '') => {
@@ -136,6 +138,31 @@ export function Own() {
             <input value={school.name} onChange={e => setDraft({ ...school, name: e.target.value })} />
           </label>
         </p>
+        <form
+          className="bulk"
+          onSubmit={e => {
+            e.preventDefault()
+            const start = many.start.trim().toLowerCase()
+            const those = new Set(school.rooms.filter(r => start && r.id.toLowerCase().startsWith(start)).map(r => r.id))
+            if (those.size) setDraft({ ...school, rooms: school.rooms.map(r => (those.has(r.id) ? { ...r, floor: many.floor, stepFree: many.floor === 0 } : r)) })
+            setMany({ ...many, done: those.size })
+          }}
+        >
+          <label htmlFor={`${id}m`}>{t.own.many}</label>
+          <input id={`${id}m`} value={many.start} size={7} onChange={e => setMany({ ...many, start: e.target.value, done: -1 })} />
+          <label htmlFor={`${id}f`}>{t.own.manyFloor}</label>
+          <select id={`${id}f`} value={many.floor} onChange={e => setMany({ ...many, floor: +e.target.value, done: -1 })}>
+            {FLOORS.map(f => (
+              <option key={f} value={f}>
+                {f + 1}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="quiet" disabled={!many.start.trim()}>
+            {t.own.set}
+          </button>
+          <span role="status">{many.done >= 0 && t.own.setDone(many.done)}</span>
+        </form>
         <div className="scroll" tabIndex={0} role="region" aria-label={t.own.rooms}>
           <table className="rooms">
             <thead>
@@ -153,7 +180,7 @@ export function Own() {
                   <th scope="row">{r.id}</th>
                   <td>
                     <select aria-label={`${r.id}: ${t.own.floorCol}`} value={r.floor} onChange={e => change(r, { floor: +e.target.value, stepFree: e.target.value === '0' })}>
-                      {Array.from({ length: 9 }, (_, f) => (
+                      {FLOORS.map(f => (
                         <option key={f} value={f}>
                           {f + 1}
                         </option>

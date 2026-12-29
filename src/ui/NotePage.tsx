@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fromLink, type Note } from '../core/link.ts'
-import { dayName, subjectName, useWords } from '../words/index.ts'
+import { dateName, dayName, subjectName, useWords } from '../words/index.ts'
 import { Swap } from './Plate.tsx'
 
 /** What a class sees when it opens its link. */
@@ -33,7 +33,10 @@ export function NoteList({ note }: { note: Note }) {
   return (
     <article className="note">
       <h1>{t.note.title(note.who)}</h1>
-      <p className="lead">{t.note.lead}</p>
+      <p className="lead">
+        {note.until && <b>{t.note.until(dateName(t, note.until))} </b>}
+        {t.note.lead}
+      </p>
       {note.days.map((d, i) => {
         const rows = note.rows.filter(r => r[0] === i)
         return (

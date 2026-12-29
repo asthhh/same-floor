@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Model } from '../model/model.ts'
 import { subjectName, useWords } from '../words/index.ts'
+import { groupOf } from './names.ts'
 import { useSchool } from './school.ts'
 
 /** The building with everybody in it. */
@@ -34,9 +35,9 @@ export function Stage({ model, asTable }: { model: RefObject<Model | null>; asTa
     () => ({
       school: s.school,
       mine: s.ids,
-      myClasses: new Set(s.wishes.who.kind === 'class' ? [s.wishes.who.id] : []),
+      myClasses: new Set([s.wishes.who.id]),
       moved: s.plan ? new Map(s.plan.moves.map(m => [m.lesson, m.to])) : null,
-      givers: new Set(s.plan?.moves.filter(m => !m.must).flatMap(m => s.lesson.get(m.lesson)?.classes ?? []) ?? []),
+      givers: new Set(s.plan?.moves.filter(m => !m.must).flatMap(m => groupOf(s.lesson.get(m.lesson))) ?? []),
       climbs: s.wishes.stairs === 'once',
       alone: s.wishes.who.kind === 'teacher' ? t.band.aloneTeacher : t.band.alone,
     }),

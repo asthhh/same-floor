@@ -52,6 +52,8 @@ export class Model {
   private walkers: Walker[] = []
   private who: { cls: string; half: number }[] = []
   private readonly plates = new Map<string, HTMLElement>()
+  /** Where each plate is on the screen. */
+  private readonly spots = new Map<string, [x: number, y: number]>()
   /** The words next to somebody who stays behind. */
   private readonly alone = document.createElement('p')
   private byClass = new Map<string, (Lesson | undefined)[]>()
@@ -64,7 +66,6 @@ export class Model {
   private dirty = true
   private spin = SPIN
   private tilt = TILT
-  private zoom = 1
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)')
   private arrived: (() => void) | null = null
   private readonly canvas: HTMLCanvasElement
@@ -127,6 +128,7 @@ export class Model {
     this.alone.className = 'alone'
     this.labels.replaceChildren(this.alone)
     this.plates.clear()
+    this.spots.clear()
     for (const id of this.l.places.keys()) {
       const e = document.createElement('button')
       e.type = 'button'
@@ -157,7 +159,8 @@ export class Model {
       for (let i = 0; i < l.span; i++) {
         const t = l.day * P + l.period + i
         if (mine.has(l.id)) this.myTimes[t] = l
-        for (const c of l.classes) {
+        // Some schools don't name classes, only teachers; then the teacher's group walks as one.
+        for (const c of l.classes.length ? l.classes : l.teachers) {
           if (!l.part) slot(`${c}|0`)[t] = slot(`${c}|1`)[t] = l
           else {
             const k = `${c} ${t}`
@@ -196,7 +199,7 @@ export class Model {
       c.set(this.s.myClasses.has(w.cls) ? COLOURS.deep : this.s.moved && this.s.givers.has(w.cls) ? '#1d4f91' : rest[hash(w.cls) % 3])
       this.pegs!.setColorAt(i, c)
     })
-    this.pegs!.instanceColor!.needsUpdate = true
+    if (this.pegs!.instanceColor) this.pegs!.instanceColor.needsUpdate = true
   }
 
   private roomOf(l: Lesson): string | null {
@@ -288,6 +291,7 @@ export class Model {
       e.dataset.is = yours ? 'yours' : gave ? 'gave' : here.length ? 'busy' : 'empty'
       if (yours || gave) this.tile(id, yours ? (this.reaches(here.find(l => mine.has(l.id))!, id) ? '#ffd766' : '#e59a84') : '#9db9e0')
     }
+    this.tidy()
     this.drawRoute()
     this.dirty = true
   }
@@ -391,9 +395,28 @@ export class Model {
     this.camera.updateMatrixWorld()
   }
 
-  private onScreen(x: number, y: number, z: number, above = 0): string {
-    const v = new THREE.Vector3(x, y + above, z).project(this.camera)
-    return `translate(${((v.x + 1) / 2) * this.canvas.clientWidth}px, ${((1 - v.y) / 2) * this.canvas.clientHeight}px)`
+  private onScreen(x: number, y: number, z: number): [x: number, y: number] {
+    const v = new THREE.Vector3(x, y, z).project(this.camera)
+    return [((v.x + 1) / 2) * this.canvas.clientWidth, ((1 - v.y) / 2) * this.canvas.clientHeight]
+  }
+
+  /** Where two plates would meet, the names of the classes go first, and then the plate of the emptier room. */
+  private tidy() {
+    const rank = { yours: 0, gave: 1, busy: 2, empty: 3 }
+    const all = [...this.plates].map(([id, e]) => {
+      e.dataset.fit = 'full'
+      return { e, at: this.spots.get(id) ?? [0, 0], rank: rank[e.dataset.is as keyof typeof rank] ?? 3, plate: 0, full: 0, now: 0 }
+    })
+    for (const a of all) {
+      const [plate, name] = a.e.children as unknown as [HTMLElement, HTMLElement]
+      a.plate = plate.offsetWidth
+      a.full = a.plate + (name.offsetWidth ? name.offsetWidth + 2 : 0)
+    }
+    all.sort((a, b) => a.rank - b.rank)
+    const meets = (a: (typeof all)[number], w: number) => w > 0 && all.some(b => b !== a && b.now > 0 && Math.abs(a.at[0] - b.at[0]) < (w + b.now) / 2 + 2 && Math.abs(a.at[1] - b.at[1]) < 18)
+    for (const a of all) a.now = a.rank === 0 ? a.full : meets(a, a.plate) ? 0 : a.plate
+    for (const a of all) if (a.now > 0 && !meets(a, a.full)) a.now = a.full
+    for (const a of all) a.e.dataset.fit = a.now === 0 ? 'none' : a.now < a.full ? 'plate' : 'full'
   }
 
   /** Fits the building into the canvas and moves the plates along. */
@@ -416,19 +439,24 @@ export class Model {
       top = Math.max(top, v.y)
       bottom = Math.min(bottom, v.y)
     }
-    const scale = Math.max((right - left) / (w - 40), (top - bottom) / (h - 40)) / this.zoom
+    const scale = Math.max((right - left) / (w - 40), (top - bottom) / (h - 40))
     const cx = (left + right) / 2
     const cy = (top + bottom) / 2
     Object.assign(this.camera, { left: cx - (w / 2) * scale, right: cx + (w / 2) * scale, top: cy + (h / 2) * scale, bottom: cy - (h / 2) * scale })
     this.camera.updateProjectionMatrix()
     for (const [id, e] of this.plates) {
       const p = this.l.places.get(id)!
-      e.style.transform = this.onScreen(p.x + p.w * (p.side < 0 ? 0.12 : -0.14), p.y + (p.side < 0 ? 0.74 : -0.02), p.z + (p.side * p.d) / 2)
+      const at = this.onScreen(p.x + p.w * (p.side < 0 ? 0.12 : -0.14), p.y + (p.side < 0 ? 0.74 : -0.02), p.z + (p.side * p.d) / 2)
+      this.spots.set(id, at)
+      e.style.transform = `translate(${at[0]}px, ${at[1]}px)`
     }
-    this.alone.style.transform = this.onScreen(...foot(this.l), 1.05)
+    const [x, y, z] = foot(this.l)
+    this.alone.style.transform = `translate(${this.onScreen(x, y + 1.05, z).join('px, ')}px)`
     const size = w / ((this.camera.right - this.camera.left) || 1)
     this.labels.style.setProperty('--unit', `${size}px`)
-    this.labels.dataset.small = String(size < 24)
+    this.labels.dataset.small = String(size < 22)
+    this.labels.dataset.tiny = String(size < 17)
+    this.tidy()
     this.dirty = true
   }
 
@@ -444,20 +472,12 @@ export class Model {
       this.turn(from.spin - (e.clientX - from.x) / 260, from.tilt + (e.clientY - from.y) / 320)
     })
     this.canvas.addEventListener('pointerup', () => (from = null))
-    this.canvas.addEventListener('dblclick', () => {
-      this.zoom = 1
-      this.turn(SPIN, TILT)
-    })
+    this.canvas.addEventListener('dblclick', () => this.turn(SPIN, TILT))
   }
 
   turn(spin: number, tilt: number) {
     this.spin = Math.max(-1.25, Math.min(0.35, spin))
     this.tilt = Math.max(0.3, Math.min(1.1, tilt))
-    this.fit()
-  }
-
-  closer(by: number) {
-    this.zoom = Math.max(1, Math.min(3, this.zoom * by))
     this.fit()
   }
 }

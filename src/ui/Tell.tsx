@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { renderSVG } from 'uqr'
 import { toLink, type Note, type NoteRow } from '../core/link.ts'
-import type { Move } from '../core/types.ts'
+import type { Lesson, Move } from '../core/types.ts'
 import { byName } from '../core/week.ts'
-import { dayName, subjectName, useWords } from '../words/index.ts'
+import { dateName, dayName, subjectName, useWords } from '../words/index.ts'
 import { Plate } from './Plate.tsx'
 import { NoteList } from './NotePage.tsx'
+import { groupOf } from './names.ts'
 import { useSchool } from './school.ts'
 
 type Printing = { kind: 'list'; note: Note } | { kind: 'signs' } | null
@@ -16,6 +17,7 @@ export function Tell() {
   const s = useSchool()
   const t = useWords()
   const [printing, setPrinting] = useState<Printing>(null)
+  const [until, setUntil] = useState('')
   const { plan, lesson, school } = s
 
   const lists = useMemo(() => {
@@ -29,9 +31,9 @@ export function Tell() {
       return [l.day, l.period, l.span, l.subject, l.part ?? '', m.from, m.to]
     }
     const notes = (k: 'classes' | 'teachers'): Note[] =>
-      [...by[k]].sort((a, b) => byName(a[0], b[0])).map(([who, moves]) => ({ school: school.name, who, days: school.days, rows: moves.map(row).sort((a, b) => a[0] - b[0] || a[1] - b[1]) }))
+      [...by[k]].sort((a, b) => byName(a[0], b[0])).map(([who, moves]) => ({ school: school.name, who, days: school.days, until, rows: moves.map(row).sort((a, b) => a[0] - b[0] || a[1] - b[1]) }))
     return { classes: notes('classes'), teachers: notes('teachers') }
-  }, [plan, lesson, school])
+  }, [plan, lesson, school, until])
 
   useEffect(() => {
     if (!printing) return
@@ -52,6 +54,11 @@ export function Tell() {
       ) : (
         <>
           <p className="lead">{t.tell.lead}</p>
+          <label className="until">
+            <b>{t.tell.until}</b>
+            <input type="date" value={until} min={new Date().toISOString().slice(0, 10)} onChange={e => setUntil(e.target.value)} />
+            <span className="small">{t.tell.untilLead}</span>
+          </label>
           <p className="row">
             <button type="button" className="main" onClick={() => setPrinting({ kind: 'signs' })}>
               {t.tell.signs}
@@ -70,7 +77,7 @@ export function Tell() {
           ))}
         </>
       )}
-      {printing && createPortal(<div className="print">{printing.kind === 'list' ? <NoteList note={printing.note} /> : <Signs />}</div>, document.body)}
+      {printing && createPortal(<div className="print">{printing.kind === 'list' ? <NoteList note={printing.note} /> : <Signs until={until} />}</div>, document.body)}
     </div>
   )
 }
@@ -127,42 +134,57 @@ function NoteCard({ note, onPrint }: { note: Note; onPrint: () => void }) {
   )
 }
 
-/** One sheet for every door behind which something is different. */
-function Signs() {
+/** One sheet for every door behind which something is different: who is here, and where the usual class went. */
+function Signs({ until }: { until: string }) {
   const s = useSchool()
   const t = useWords()
-  const moves = s.plan!.moves
+  const moves = s.plan!.moves.map(m => ({ ...m, l: s.lesson.get(m.lesson)! }))
   const doors = [...new Set(moves.flatMap(m => [m.from, m.to]))].sort(byName)
+  const names = (l: Lesson) => groupOf(l).join(', ')
   return (
     <>
       {doors.map(id => {
-        const rows = moves
-          .filter(m => m.from === id || m.to === id)
-          .map(m => ({ m, l: s.lesson.get(m.lesson)! }))
-          .sort((a, b) => a.l.day - b.l.day || a.l.period - b.l.period || (a.m.to === id ? -1 : 1))
+        const hours = new Map<string, { l: Lesson; here: Lesson[]; gone: { l: Lesson; to: string }[] }>()
+        for (const m of moves) {
+          if (m.from !== id && m.to !== id) continue
+          const key = `${m.l.day} ${m.l.period}`
+          const h = hours.get(key) ?? { l: m.l, here: [], gone: [] }
+          if (m.to === id) h.here.push(m.l)
+          else h.gone.push({ l: m.l, to: m.to })
+          hours.set(key, h)
+        }
         return (
           <section className="sign" key={id}>
             <h1>
               <Plate room={id} big />
             </h1>
+            {until && <p>{t.note.until(dateName(t, until))}</p>}
             <table>
+              <thead>
+                <tr>
+                  <th scope="col">{t.sign.when}</th>
+                  <th scope="col">{t.sign.here}</th>
+                  <th scope="col">{t.sign.gone}</th>
+                </tr>
+              </thead>
               <tbody>
-                {rows.map(({ m, l }) => (
-                  <tr key={m.lesson} data-in={m.to === id || undefined}>
-                    <th scope="row">
-                      {dayName(t, s.school.days[l.day])}, {t.lessons(l.period, l.span)}
-                    </th>
-                    <td>
-                      {m.to === id ? (
-                        <>
-                          <b>{l.classes.join(', ')}</b> {subjectName(t, l.subject)}
-                        </>
-                      ) : (
-                        t.sign.moved(`${l.classes.join(', ')}, ${subjectName(t, l.subject)}`, m.to)
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {[...hours.values()]
+                  .sort((a, b) => a.l.day - b.l.day || a.l.period - b.l.period)
+                  .map(({ l, here, gone }) => (
+                    <tr key={l.id}>
+                      <th scope="row">
+                        {dayName(t, s.school.days[l.day])}, {t.lessons(l.period, l.span)}
+                      </th>
+                      <td>
+                        {here.map(x => (
+                          <span key={x.id}>
+                            <b>{names(x)}</b> {subjectName(t, x.subject)}
+                          </span>
+                        ))}
+                      </td>
+                      <td>{gone.map(x => t.sign.moved(names(x.l), x.to)).join(', ')}</td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </section>

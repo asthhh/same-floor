@@ -114,7 +114,7 @@ describe('a tiny school where the answer is known', () => {
 
 describe('links', () => {
   it('carry the changes and survive nothing else', async () => {
-    const note = { school: 'School 21', who: '5A', days: ['Monday', 'Вторник'], rows: [[0, 2, 1, 'Literature', '', '104', '305'], [1, 0, 2, 'Қазақ тілі', '1', '101', '204']] as [number, number, number, string, string, string, string][] }
+    const note = { school: 'School 21', who: '5A', days: ['Monday', 'Вторник'], rows: [[0, 2, 1, 'Literature', '', '104', '305'], [1, 0, 2, 'Қазақ тілі', '1', '101', '204']] as [number, number, number, string, string, string, string][], until: '2027-02-12' }
     const code = await toLink(note)
     expect(code).toMatch(/^[\w-]+$/)
     expect(await fromLink(code)).toEqual(note)

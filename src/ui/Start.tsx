@@ -3,7 +3,7 @@ import { byName } from '../core/week.ts'
 import { dayName, kindName, useWords } from '../words/index.ts'
 import { Plate } from './Plate.tsx'
 import { useGlide } from './Band.tsx'
-import { lessonName, whoName } from './names.ts'
+import { groupOf, lessonName, whoName } from './names.ts'
 import { useSchool } from './school.ts'
 import { classesOf, partsOf, teachersOf } from './who.ts'
 
@@ -21,10 +21,23 @@ function Question() {
   const floors = new Set(s.school.rooms.map(r => r.floor)).size
   const name = s.isSample ? (t.code === 'en' ? 'School 21' : t.code === 'ru' ? 'Школа 21' : '21-мектеп') : s.school.name || t.own.title
   const parts = who.kind === 'class' ? partsOf(s.school, who.id) : []
+  if (floors < 2 && s.school.rooms.every(r => r.stepFree)) {
+    return (
+      <div className="start">
+        <h1>{t.start.title}</h1>
+        <p className="lead">{t.start.flat(name)}</p>
+        <p>
+          <a className="main" href="#/school">
+            {t.start.setFloors}
+          </a>
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="start">
       <h1>{t.start.title}</h1>
-      <p className="lead">{s.numbers.up > 0 ? t.start.lead(name, floors, whoName(who), s.numbers.up) : t.start.leadFree(whoName(who))}</p>
+      <p className="lead">{s.numbers.up > 0 ? (who.kind === 'teacher' ? t.start.leadTeacher : t.start.lead)(name, floors, whoName(who), s.numbers.up) : t.start.leadFree(whoName(who))}</p>
 
       <form
         onSubmit={e => {
@@ -76,7 +89,7 @@ function Question() {
             </label>
           ))}
         </fieldset>
-        <button type="submit" className="main" disabled={s.busy}>
+        <button type="submit" className="main" disabled={s.busy || (s.numbers.up === 0 && stairs === 'never')}>
           {s.busy ? t.start.wait : who.kind === 'teacher' ? t.start.goTeacher : t.start.go}
         </button>
         {s.failed && <p role="alert">{t.done.unsure}</p>}
@@ -98,24 +111,41 @@ function Done() {
   const name = whoName(who)
   const down = plan.moves.filter(m => m.must).length
   const gives = plan.moves.length - down
-  const givers = [...new Set(plan.moves.filter(m => !m.must).flatMap(m => s.lesson.get(m.lesson)!.classes))].sort(byName)
+  const givers = [...new Set(plan.moves.filter(m => !m.must).flatMap(m => groupOf(s.lesson.get(m.lesson)!)))].sort(byName)
   const left = plan.stuck.length
-  const title = left > 0 ? t.done.titlePart(name, left) : stairs === 'once' ? t.done.titleOnce(name) : t.done.title(name)
+  const once = stairs === 'once'
+  const title = left > 0 ? (once ? t.done.titleOncePart : t.done.titlePart)(name, left) : (once ? t.done.titleOnce : t.done.title)(name)
   const shown = useGlide(gives)
+  if (plan.moves.length === 0 && left === 0) {
+    return (
+      <div className="start" aria-live="polite">
+        <h1>{title}</h1>
+        <p className="lead">{t.done.already}</p>
+        <p>
+          <button type="button" className="main" onClick={() => s.act({ do: 'show', on: false })}>
+            {t.done.other}
+          </button>
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="start" aria-live="polite">
       <h1>{title}</h1>
       <dl className="sums">
         <div>
-          <dt>{t.done.down}</dt>
+          <dt>{(once ? t.done.downOnce : t.done.down)(down)}</dt>
           <dd>{down}</dd>
         </div>
         <div>
-          <dt>{t.done.others(t.and(givers))}</dt>
+          <dt>{gives === 0 ? t.done.nobody : t.done.others(gives, t.and(givers))}</dt>
           <dd>{Math.round(shown)}</dd>
         </div>
       </dl>
       <p className="lead">{plan.proven ? (plan.tellProven && plan.tell.length > 0 ? t.done.leastTold : t.done.least) : t.done.unsure}</p>
+      {once && plan.floors.me && (
+        <p>{t.done.floors(plan.floors.me.flatMap((f, d) => (f === null ? [] : [`${dayName(t, s.school.days[d], true)} ${f + 1}`])))}</p>
+      )}
       <p className="row">
         <a className="main" href="#/changes">
           {t.done.see}
@@ -135,7 +165,7 @@ export function Left() {
   const t = useWords()
   return (
     <section className="left">
-      <h2>{t.done.left}</h2>
+      <h2>{s.wishes.stairs === 'once' ? t.done.leftOnce : t.done.left}</h2>
       <ul>
         {s.plan!.stuck.map(({ lesson, why }) => {
           const l = s.lesson.get(lesson)!

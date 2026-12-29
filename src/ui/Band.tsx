@@ -44,7 +44,10 @@ export function Band({ playing, onPlay, asTable, onTable }: { playing: boolean; 
     return new Map(floors.map((f, i) => [f, i]))
   }, [school.rooms])
   const mix = useGlide(plan ? 1 : 0)
-  const tall = Math.max(2, level.size) * STEP + FLOOR
+  // More than five floors would push the building off the screen, so the steps get lower.
+  const step = Math.min(STEP, 120 / Math.max(2, level.size))
+  const tall = Math.max(2, level.size) * step + FLOOR
+  const every = Math.ceil(P / 10)
 
   const week = useMemo(
     () =>
@@ -70,7 +73,7 @@ export function Band({ playing, onPlay, asTable, onTable }: { playing: boolean; 
     for (let p = first; p <= last; p++) {
       const c = day[p]
       if (c) h = y(c)
-      d += `V${tall - FLOOR - h * STEP}H${p + 1}`
+      d += `V${tall - FLOOR - h * step}H${p + 1}`
     }
     return `${d}V${tall}Z`
   }
@@ -119,7 +122,7 @@ export function Band({ playing, onPlay, asTable, onTable }: { playing: boolean; 
                 {dayName(t, school.days[d], true)}
               </span>
             </h3>
-            <div className="steps" style={{ height: tall }}>
+            <div className="steps" style={{ '--tall': tall } as object}>
               <svg viewBox={`0 0 ${P} ${tall}`} preserveAspectRatio="none" aria-hidden>
                 {mix > 0.02 && <path className="was" d={shape(day, c => c.before)} />}
                 <path className="is" d={shape(day, c => c.before + (c.now - c.before) * mix)} data-flat={mix > 0.5 || undefined} />
@@ -130,7 +133,7 @@ export function Band({ playing, onPlay, asTable, onTable }: { playing: boolean; 
                 return (
                   <button key={p} type="button" tabIndex={on || (d === 0 && p === 0 && !inDay) ? 0 : -1} data-on={on || undefined} onClick={() => s.go(d, p)} title={`${dayName(t, school.days[d])}, ${t.lesson(p)}. ${what}`}>
                     <span className="unseen">{`${dayName(t, school.days[d])}, ${t.lesson(p)}. ${what}`}</span>
-                    <span aria-hidden>{p + 1}</span>
+                    <span aria-hidden>{on || p % every === 0 ? p + 1 : ''}</span>
                   </button>
                 )
               })}
@@ -142,7 +145,7 @@ export function Band({ playing, onPlay, asTable, onTable }: { playing: boolean; 
       <div className="band-sum">
         <p>
           <strong>{Math.round(flat)}</strong>
-          <span>{t.band.flights}</span>
+          <span>{t.band.flights(Math.round(flat))}</span>
         </p>
         <button type="button" className="quiet" onClick={onTable}>
           {asTable ? t.band.asModel : t.band.asTable}

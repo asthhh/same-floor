@@ -33,9 +33,12 @@ type Act =
 const firstWho = (s: School): Who => {
   if (s === SAMPLE) return { kind: 'class', id: '9B', part: '1' }
   const reach = new Map(s.rooms.map(r => [r.id, r.stepFree]))
-  const up = (id: string) => s.lessons.filter(l => l.classes.includes(id) && l.room && !reach.get(l.room)).length
-  const [id] = classesOf(s).sort((a, b) => up(b) - up(a))
-  return id ? { kind: 'class', id, part: partsOf(s, id)[0] ?? '' } : { kind: 'teacher', id: teachersOf(s)[0] ?? '', part: '' }
+  const most = (all: string[], who: 'classes' | 'teachers') => {
+    const up = new Map(all.map(id => [id, s.lessons.filter(l => l[who].includes(id) && l.room && !reach.get(l.room)).length]))
+    return all.sort((a, b) => up.get(b)! - up.get(a)!)[0]
+  }
+  const id = most(classesOf(s), 'classes')
+  return id ? { kind: 'class', id, part: partsOf(s, id)[0] ?? '' } : { kind: 'teacher', id: most(teachersOf(s), 'teachers') ?? '', part: '' }
 }
 
 const fresh = (own: School | null): State => ({ own, wishes: newWishes(firstWho(own ?? SAMPLE)), shown: false })
