@@ -219,7 +219,7 @@ export const en = {
   note: {
     title: (who: string) => `Room changes for ${who}`,
     lead: 'Everything else in your timetable stays as it was.',
-    until: (date: string) => `Until ${date}.`,
+    until: (iso: string) => `Until ${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))}.`,
     broken: 'This link is damaged. Ask for it again.',
     print: 'Print',
     usual: 'usually',

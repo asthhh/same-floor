@@ -4,7 +4,7 @@ import { renderSVG } from 'uqr'
 import { toLink, type Note, type NoteRow } from '../core/link.ts'
 import type { Lesson, Move } from '../core/types.ts'
 import { byName } from '../core/week.ts'
-import { dateName, dayName, subjectName, useWords } from '../words/index.ts'
+import { dayName, subjectName, useWords } from '../words/index.ts'
 import { Plate } from './Plate.tsx'
 import { NoteList } from './NotePage.tsx'
 import { groupOf } from './names.ts'
@@ -158,7 +158,7 @@ function Signs({ until }: { until: string }) {
             <h1>
               <Plate room={id} big />
             </h1>
-            {until && <p>{t.note.until(dateName(t, until))}</p>}
+            {until && <p>{t.note.until(until)}</p>}
             <table>
               <thead>
                 <tr>

@@ -30,7 +30,7 @@ export async function fromLink(code: string): Promise<Note | null> {
     const text = (x: unknown): x is string => typeof x === 'string'
     if (!text(school) || !text(who) || !Array.isArray(days) || !days.every(text) || !Array.isArray(rows)) return null
     const ok = rows.every(r => Array.isArray(r) && r.length === 7 && r.slice(0, 3).every(Number.isInteger) && r.slice(3).every(text))
-    return ok && text(until) ? { school, who, days, rows: rows as NoteRow[], until } : null
+    return ok && text(until) && /^(\d{4}-(0[1-9]|1[0-2])-\d\d)?$/.test(until) ? { school, who, days, rows: rows as NoteRow[], until } : null
   } catch {
     return null
   }

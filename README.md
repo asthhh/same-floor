@@ -61,7 +61,7 @@ flowchart LR
 | 300 bigger random schools against [HiGHS](https://highs.dev/), an independent optimiser | the same number every time |
 | Every plan in the tests goes through `check.ts` | no clashes |
 | The timetable written out and read back in, from the wall, as a list, with mistakes in it | the same school |
-| 14 walks through the built page in Chrome: planning, objections, import, links, printing, keyboard, a phone, no network | all pass |
+| 14 walks through the built page in Chrome: planning, objections, import, links, printing, keyboard, a phone, no network; first on the built page, then on the live site | all pass |
 | axe on six pages, WCAG 2.2 A and AA | nothing found |
 
 Automatic checks find only part of the access problems. The page has not been tried by people who use a screen reader yet.
