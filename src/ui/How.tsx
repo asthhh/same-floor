@@ -6,7 +6,7 @@ const SOURCES = [
   ['Advocates for Children of New York: only about a third of New York City public schools are fully accessible', 'https://advocatesforchildren.org/policy-resource/arise-calls-for-increased-investments-in-school-accessibility-2026/'],
   ['Human Rights Watch, 2019: schools in Kazakhstan without elevators, where students are carried up the stairs', 'https://www.hrw.org/ru/report/2019/03/14/327863'],
   ['28 CFR 35.150, existing facilities', 'https://www.law.cornell.edu/cfr/text/28/35.150'],
-  ['XHSTT, the archive of real school timetables (Post, Kingston and others)', 'https://www.utwente.nl/en/eemcs/dmmp/hstt/'],
+  ['XHSTT, a research archive of timetabling problems from real schools (Post, Kingston and others)', 'https://www.utwente.nl/en/eemcs/dmmp/hstt/'],
   ['HiGHS, the optimiser used to check the answers', 'https://highs.dev/'],
 ]
 

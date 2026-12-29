@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 const out = process.argv[2] ?? 'e2e/out'
 const lang = process.argv[3] ?? 'en'
 mkdirSync(out, { recursive: true })
-const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] })
+const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: lang })
 page.on('console', m => m.type() === 'error' && console.log('console:', m.text()))
 page.on('pageerror', e => console.log('error:', e.message))

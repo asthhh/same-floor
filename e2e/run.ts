@@ -8,7 +8,7 @@ import { chromium, type Page } from 'playwright-core'
 
 const URL = process.env.URL ?? 'http://localhost:4173/'
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
 })
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')

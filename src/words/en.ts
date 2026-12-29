@@ -200,9 +200,9 @@ export const en = {
     searchText: 'For each hour the program tries to manage with one change. If no way works, it tries two, then three. The first number that works is the smallest, because everything below it was tried and failed. Among the smallest plans it then takes the one that disturbs the fewest classes, found the same way: nobody, then one class, then two.',
     proof: 'How it was checked',
     proofText: 'The answers were compared with brute force on 400 tiny schools and with HiGHS, an independent optimiser, on 300 bigger ones. They were the same every time. A separate piece of code also goes through each finished plan and looks for clashes before you see it.',
-    real: 'Real timetables',
+    real: 'Real schools',
     realText: (o: { timetables: number; schools: number; countries: number; people: string; down: string; free: string; clear: string }) =>
-      `${o.timetables} real timetables of ${o.schools} schools in ${o.countries} countries, from a public research archive. For each of ${o.people} students, classes and teachers in turn: suppose they can’t take the stairs. ${o.down}% of their upstairs lessons could come down, ${o.free}% without moving anyone else. ${o.clear}% could have a whole week without stairs.`,
+      `${o.timetables} timetables for ${o.schools} real schools in ${o.countries} countries, from a public research archive. The lessons, teachers and rooms are the schools’ own; the timetables were put together by researchers’ programs. For each of ${o.people} students, classes and teachers in turn: suppose they can’t take the stairs. ${o.down}% of their upstairs lessons could come down, ${o.free}% without moving anyone else. ${o.clear}% could have a whole week without stairs.`,
     realNote: 'The archive doesn’t say which floor a room is on, except in three Finnish schools where the number shows it. For the others the rooms were dealt out to three floors, six times over. Class sizes aren’t in the archive either.',
     limits: 'What it doesn’t know',
     limitsList: [

@@ -439,7 +439,7 @@ export class Model {
       top = Math.max(top, v.y)
       bottom = Math.min(bottom, v.y)
     }
-    const scale = Math.max((right - left) / (w - 40), (top - bottom) / (h - 40))
+    const scale = Math.max((right - left) / (w - 72), (top - bottom) / (h - 40))
     const cx = (left + right) / 2
     const cy = (top + bottom) / 2
     Object.assign(this.camera, { left: cx - (w / 2) * scale, right: cx + (w / 2) * scale, top: cy + (h / 2) * scale, bottom: cy - (h / 2) * scale })

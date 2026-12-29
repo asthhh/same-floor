@@ -1,5 +1,6 @@
 /**
- * Tries the planner on real school timetables from the XHSTT archive (not included here).
+ * Tries the planner on real schools from the XHSTT archive (not included here). Their lessons, teachers and rooms
+ * are real; the finished timetables in the archive were made by researchers' programs.
  *
  *   npx tsx tools/real-schools.ts <folder with the archive's .xml files>
  *
