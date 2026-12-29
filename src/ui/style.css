@@ -318,7 +318,15 @@ legend {
   background: var(--wall-high);
 }
 .field select {
-  min-width: 108px;
+  flex: 0 0 auto;
+  min-width: 100px;
+}
+.field select:first-of-type {
+  flex: 0 1 auto;
+}
+.field:has(select + select) select:first-of-type {
+  flex: 1 1 140px;
+  max-width: 212px;
 }
 .start fieldset {
   display: flex;
