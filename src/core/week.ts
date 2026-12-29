@@ -97,9 +97,9 @@ function* picks(floors: number[], n: number, got: number[] = []): Generator<numb
 
 /**
  * Many plans have the smallest number of moves. This one also disturbs the fewest classes:
- * the smallest group of movers that is enough for every hour.
+ * the smallest group of movers that is enough for every hour. `own` hears about the plan in any case.
  */
-function fewestToTell(board: Board, found: Found[]): { movers: Set<string>; proven: boolean } {
+function fewestToTell(board: Board, found: Found[], own: Set<string>): { movers: Set<string>; proven: boolean } {
   const options: string[][][] = []
   let proven = true
   for (const f of found) {
@@ -134,12 +134,12 @@ function fewestToTell(board: Board, found: Found[]): { movers: Set<string>; prov
     return null
   }
   for (let n = 0; n <= 60; n++) {
-    const got = enough(new Set(), n)
+    const got = enough(new Set(own), n)
     if (got) return { movers: got, proven: proven && nodes > 0 }
     if (nodes <= 0) break
   }
   // Too many choices to try them all: take the class that settles the most hours, again and again.
-  const movers = new Set<string>()
+  const movers = new Set<string>(own)
   for (;;) {
     const open = options.filter(o => !o.some(keys => keys.every(k => movers.has(k))))
     if (open.length === 0) return { movers, proven: false }
@@ -153,7 +153,8 @@ function fewestToTell(board: Board, found: Found[]): { movers: Set<string>; prov
 /** The plan for a week. */
 export function makePlan(school: School, ask: Ask, board = new Board(school)): Plan {
   const { found, floors } = solveHours(board, ask)
-  const { movers, proven: tellProven } = fewestToTell(board, found)
+  const own = new Set(found.flatMap(f => f.must.map(l => board.key[l])))
+  const { movers, proven: tellProven } = fewestToTell(board, found, own)
 
   const usual = new Map<number, number>()
   const hours: Hour[] = []
@@ -175,7 +176,7 @@ export function makePlan(school: School, ask: Ask, board = new Board(school)): P
     })
   }
   const moves = hours.flatMap(h => h.moves)
-  const tell = [...new Set(moves.filter(m => !m.must).map(m => board.key[board.lessonAt.get(m.lesson)!]))].sort(byName)
+  const tell = [...new Set(moves.filter(m => !m.must).map(m => board.key[board.lessonAt.get(m.lesson)!]))].filter(k => !own.has(k)).sort(byName)
   return { hours, moves, stuck, tell, proven, tellProven, floors }
 }
 

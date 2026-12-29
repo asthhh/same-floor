@@ -13,9 +13,8 @@
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
-    "@fontsource-variable/sofia-sans": "^6.0.0",
-    "@fontsource-variable/sofia-sans-condensed": "^6.0.0",
-    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
+    "@fontsource-variable/golos-text": "^6.0.0",
+    "@fontsource-variable/oswald": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0",

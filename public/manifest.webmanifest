@@ -1,0 +1,10 @@
+{
+  "name": "Same Floor",
+  "short_name": "Same Floor",
+  "description": "The fewest room swaps that bring a class down to a student who can't climb the stairs.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f3",
+  "theme_color": "#2e6e62",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
