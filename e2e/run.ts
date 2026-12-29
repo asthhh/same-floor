@@ -180,6 +180,13 @@ await test('works without a network once it has been opened', async page => {
   await page.getByRole('heading', { name: /9B comes down/ }).waitFor()
 }, { serviceWorkers: 'allow' })
 
+await test('plans even where workers are switched off', async page => {
+  await page.addInitScript(() => (window.Worker = class { constructor() { throw new Error('no workers here') } } as never))
+  await open(page)
+  await page.getByRole('button', { name: 'Bring the class down' }).click()
+  await page.getByRole('heading', { name: /9B comes down/ }).waitFor()
+})
+
 await test('is not allowed to send anything anywhere', async page => {
   await open(page)
   const sent = await page.evaluate(() => fetch('https://example.com/').then(() => 'sent', () => 'refused'))

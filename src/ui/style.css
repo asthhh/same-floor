@@ -1270,6 +1270,10 @@ details p {
   .stage {
     margin-bottom: 0;
   }
+  .alone span {
+    padding: 2px 8px 3px;
+    font-size: 13px;
+  }
   .band {
     grid-template-columns: 1fr auto;
     gap: 12px 16px;
