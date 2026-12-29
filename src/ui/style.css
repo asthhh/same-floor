@@ -767,6 +767,8 @@ details p {
   height: 100%;
   cursor: grab;
   opacity: 0;
+  /* The shadow of the building ends softly where the picture does. */
+  mask: linear-gradient(90deg, transparent, #000 34px);
   transition: opacity 0.5s;
 }
 .stage canvas:active {
