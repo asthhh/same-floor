@@ -125,6 +125,7 @@ await test('prints a sheet for every door behind which something is different', 
   await open(page)
   await page.getByRole('button', { name: 'Bring the class down' }).click()
   await page.getByRole('link', { name: 'See the changes' }).click()
+  await page.locator('.hour').first().waitFor()
   const doors = new Set(await page.locator('.hour .swap .plate > span[aria-hidden]').allTextContents())
   await page.getByRole('link', { name: 'Tell the classes' }).click()
   await page.getByLabel(/^Until/).fill('2099-02-12')
