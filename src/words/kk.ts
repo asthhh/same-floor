@@ -20,7 +20,7 @@ export const kk: Words = {
 
   floor: f => `${f + 1}-қабат`,
   lesson: p => `${p + 1}-сабақ`,
-  lessons: (from, span) => (span > 1 ? `${from + 1} және ${from + span}-сабақтар` : `${from + 1}-сабақ`),
+  lessons: (from, span) => (span > 2 ? `${from + 1}–${from + span}-сабақтар` : span > 1 ? `${from + 1} және ${from + span}-сабақтар` : `${from + 1}-сабақ`),
   half: part => `${part}-топ`,
   and: list => (list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} және ${list.at(-1)}`),
 

@@ -58,19 +58,22 @@ function HourCard({ hour, reason }: { hour: Hour; reason: ReturnType<typeof useS
   const s = useSchool()
   const t = useWords()
   const [open, setOpen] = useState(false)
-  const first = Math.min(...hour.moves.map(m => s.lesson.get(m.lesson)!.period))
-  const here = s.moment.day === hour.day && hour.periods.includes(s.moment.period)
+  // A double lesson can tie two hours together although only one of them changes.
+  const touched = [...new Set(hour.moves.flatMap(m => periodsOf(s.lesson.get(m.lesson)!)))].sort((a, b) => a - b)
+  const [first] = touched
+  const long = touched.at(-1)! - first + 1
+  const here = s.moment.day === hour.day && touched.includes(s.moment.period)
   return (
     <li className="hour" data-here={here || undefined}>
       <h3>
         <button type="button" className="link" onClick={() => s.go(hour.day, first)}>
-          {t.lessons(hour.periods[0], hour.periods.length)}
+          {t.lessons(first, long)}
           <span className="unseen">. {t.changes.show}</span>
         </button>
       </h3>
       <ul>
-        {hour.moves.map(m => (
-          <MoveRow key={m.lesson} move={m} lesson={s.lesson.get(m.lesson)!} />
+        {[...hour.moves].sort((a, b) => s.lesson.get(a.lesson)!.period - s.lesson.get(b.lesson)!.period || +b.must - +a.must).map(m => (
+          <MoveRow key={m.lesson} move={m} lesson={s.lesson.get(m.lesson)!} timed={long > 1} />
         ))}
       </ul>
       <details open={open} onToggle={e => setOpen(e.currentTarget.open)}>
@@ -81,7 +84,9 @@ function HourCard({ hour, reason }: { hour: Hour; reason: ReturnType<typeof useS
   )
 }
 
-function MoveRow({ move, lesson }: { move: Move; lesson: Lesson }) {
+const periodsOf = (l: Lesson) => Array.from({ length: l.span }, (_, i) => l.period + i)
+
+function MoveRow({ move, lesson, timed }: { move: Move; lesson: Lesson; timed: boolean }) {
   const s = useSchool()
   const t = useWords()
   return (
@@ -89,7 +94,7 @@ function MoveRow({ move, lesson }: { move: Move; lesson: Lesson }) {
       <span className="what">
         <b>{lesson.classes.join(', ') || lesson.teachers.join(', ')}</b> {subjectName(t, lesson.subject)}
         {lesson.part && `, ${t.half(lesson.part)}`}
-        {lesson.classes.length > 0 && lesson.teachers.length > 0 && <small>{lesson.teachers.join(', ')}</small>}
+        <small>{[...(timed ? [t.lessons(lesson.period, lesson.span)] : []), ...(lesson.classes.length > 0 ? lesson.teachers : [])].join(', ')}</small>
       </span>
       <Swap from={move.from} to={move.to} tone={move.must ? 'mine' : 'gave'} />
       {!move.must && (

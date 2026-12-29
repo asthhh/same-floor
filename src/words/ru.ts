@@ -26,7 +26,7 @@ export const ru: Words = {
 
   floor: f => `${f + 1} этаж`,
   lesson: p => `${p + 1} урок`,
-  lessons: (from, span) => (span > 1 ? `${from + 1} и ${from + span} уроки` : `${from + 1} урок`),
+  lessons: (from, span) => (span > 2 ? `${from + 1}–${from + span} уроки` : span > 1 ? `${from + 1} и ${from + span} уроки` : `${from + 1} урок`),
   half: part => `группа ${part}`,
   and: list => (list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} и ${list.at(-1)}`),
 

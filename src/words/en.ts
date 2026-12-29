@@ -15,7 +15,7 @@ export const en = {
 
   floor: (f: number) => `floor ${f + 1}`,
   lesson: (p: number) => `lesson ${p + 1}`,
-  lessons: (from: number, span: number) => (span > 1 ? `lessons ${from + 1} and ${from + span}` : `lesson ${from + 1}`),
+  lessons: (from: number, span: number) => (span > 2 ? `lessons ${from + 1} to ${from + span}` : span > 1 ? `lessons ${from + 1} and ${from + span}` : `lesson ${from + 1}`),
   half: (part: string) => `group ${part}`,
   and: (list: string[]) => (list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`),
 
